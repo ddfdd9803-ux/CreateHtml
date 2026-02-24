@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>NovaBuilder</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter}
+body{
+background:radial-gradient(circle at top,#3b2fff,#0a0d2c);
+color:#fff;
+min-height:100vh;
+overflow:hidden;
+}
+
+/* ===== ПРИВЕТСТВИЕ ===== */
+section{
+width:100%;
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+.hero{
+flex-direction:column;
+text-align:center;
+gap:30px;
+padding:20px;
+animation:fadeUp 1.2s ease;
+}
+h1{
+font-size:64px;
+font-weight:900;
+background:linear-gradient(90deg,#00f0ff,#7f00ff);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+.hero p{
+max-width:700px;
+font-size:20px;
+color:#cfd3ff;
+line-height:1.6;
+}
+.hero button{
+padding:18px 42px;
+font-size:18px;
+font-weight:700;
+border:none;
+border-radius:50px;
+cursor:pointer;
+background:linear-gradient(135deg,#00f0ff,#7f00ff);
+color:#fff;
+box-shadow:0 0 50px rgba(127,0,255,.6);
+transition:.35s cubic-bezier(.2,.8,.2,1);
+}
+.hero button:hover{
+transform:scale(1.1);
+box-shadow:0 0 90px rgba(127,0,255,1);
+}
+.features{
+display:flex;
+gap:25px;
+flex-wrap:wrap;
+justify-content:center;
+}
+.card{
+width:260px;
+padding:25px;
+border-radius:22px;
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(14px);
+box-shadow:0 20px 40px rgba(0,0,0,.35);
+transition:.4s;
+}
+.card:hover{
+transform:translateY(-10px) scale(1.05);
+}
+
+/* ===== КОНСТРУКТОР ===== */
+.builder{
+display:none;
+height:100vh;
+background:#0b0e1a;
+animation:fade 0.8s ease;
+}
+header{
+height:60px;
+background:#11152b;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:0 20px;
+font-weight:700;
+}
+header button{
+background:#2b32ff;
+border:none;
+color:#fff;
+padding:8px 16px;
+border-radius:10px;
+cursor:pointer;
+}
+main{
+display:grid;
+grid-template-columns:1fr 1fr;
+height:calc(100vh - 60px);
+}
+.editor{
+background:#0f1328;
+display:flex;
+flex-direction:column;
+}
+.tabs{
+display:flex;
+}
+.tabs button{
+flex:1;
+padding:10px;
+background:#151a38;
+border:none;
+color:#aaa;
+cursor:pointer;
+}
+.tabs button.active{
+background:#2b32ff;
+color:#fff;
+}
+textarea{
+flex:1;
+background:#0b0e1a;
+border:none;
+color:#00ffd5;
+padding:15px;
+font-family:monospace;
+font-size:14px;
+resize:none;
+}
+iframe{
+width:100%;
+height:100%;
+border:none;
+background:#fff;
+}
+
+/* ===== АНИМАЦИИ ===== */
+@keyframes fadeUp{
+from{opacity:0;transform:translateY(30px)}
+to{opacity:1;transform:none}
+}
+@keyframes fade{
+from{opacity:0}
+to{opacity:1}
+}
+</style>
+</head>
+<body>
+
+<!-- ПРИВЕТСТВИЕ -->
+<section class="hero" id="welcome">
+<h1>NovaBuilder</h1>
+<p>
+Создавай сайты нового поколения.<br>
+Код. Дизайн. Свобода. Всё бесплатно.
+</p>
+
+<div class="features">
+<div class="card"><h3>⚡ Мгновенно</h3><span>Live-обновление</span></div>
+<div class="card"><h3>🎨 Стильно</h3><span>Apple-анимации</span></div>
+<div class="card"><h3>💾 Без потерь</h3><span>Автосохранение</span></div>
+</div>
+
+<button onclick="start()">Создать бесплатно</button>
+</section>
+
+<!-- КОНСТРУКТОР -->
+<section class="builder" id="builder">
+<header>
+NovaBuilder — редактор
+<div>
+<button onclick="save()">💾 Сохранить</button>
+<button onclick="exportSite()">📦 Экспорт</button>
+</div>
+</header>
+
+<main>
+<div class="editor">
+<div class="tabs">
+<button class="active" onclick="tab('html')">HTML</button>
+<button onclick="tab('css')">CSS</button>
+<button onclick="tab('js')">JS</button>
+</div>
+<textarea id="html"><h1>Привет, NovaBuilder</h1></textarea>
+<textarea id="css" style="display:none">body{text-align:center;font-family:Arial}</textarea>
+<textarea id="js" style="display:none">console.log("Ready");</textarea>
+</div>
+<iframe id="view"></iframe>
+</main>
+</section>
+
+<script>
+let current="html";
+
+function start(){
+welcome.style.display="none";
+builder.style.display="block";
+load();
+build();
+}
+
+function tab(t){
+document.getElementById(current).style.display="none";
+document.getElementById(t).style.display="block";
+current=t;
+document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+event.target.classList.add("active");
+}
+
+function build(){
+view.srcdoc=`<!DOCTYPE html><html><head><style>${css.value}</style></head><body>${html.value}<script>${js.value}<\/script></body></html>`;
+save();
+}
+
+function save(){
+localStorage.setItem("nova_html",html.value);
+localStorage.setItem("nova_css",css.value);
+localStorage.setItem("nova_js",js.value);
+}
+
+function load(){
+html.value=localStorage.getItem("nova_html")||html.value;
+css.value=localStorage.getItem("nova_css")||css.value;
+js.value=localStorage.getItem("nova_js")||js.value;
+}
+
+function exportSite(){
+const code=`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>${css.value}</style>
+</head>
+<body>
+${html.value}
+<script>${js.value}<\/script>
+</body>
+</html>`;
+const blob=new Blob([code],{type:"text/html"});
+const a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="site.html";
+a.click();
+}
+
+html.oninput=css.oninput=js.oninput=build;
+</script>
+
+</body>
+</html>
